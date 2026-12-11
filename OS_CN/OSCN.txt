@@ -14,6 +14,21 @@ CN-02. TCP socket client: connect to 127.0.0.1:4000, receive and display the ser
 
 OPERATING SYSTEMS (OS)
 ----------------------
+OS first PROGRAMS
+=================
+
+OS1_fork.c
+Demonstrate process creation using fork() with output from parent
+and child processes.
+
+OS2_pipe.c
+Demonstrate unnamed-pipe IPC: child writes "hello" and parent reads
+and displays it.
+
+OS3_wait.c
+Demonstrate process synchronization using fork() and wait(), with
+the parent waiting for the child to finish.
+
 OS-01. Use two named FIFOs and fork() for child-to-parent array transfer;
       parent sorts the array, finds its maximum and sends it back.
       Answer file: OS_01_named_fifo_array_max.c
