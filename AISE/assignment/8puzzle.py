@@ -1,74 +1,74 @@
 import heapq
 
-GOAL = (1, 2, 3, 4, 5, 6, 7, 8, 0)
-GOAL_POS = {v: (i // 3, i % 3) for i, v in enumerate(GOAL) if v != 0}
-MOVES = (("Up", -1, 0), ("Down", 1, 0), ("Left", 0, -1), ("Right", 0, 1))
+goal = (1, 2, 3, 4, 5, 6, 7, 8, 0)
+goal_pos = {num: (i // 3, i % 3) for i, num in enumerate(goal) if num != 0}
+moves = (("Up", -1, 0), ("Down", 1, 0), ("Left", 0, -1), ("Right", 0, 1))
 
 
-def solvable(state):
-    tiles = [x for x in state if x != 0]
-    inv = sum(
-        tiles[i] > tiles[j]
-        for i in range(len(tiles))
-        for j in range(i + 1, len(tiles))
-    )
-    return inv % 2 == 0
+def solvable(board):
+    tiles = [x for x in board if x != 0]
+    count = 0
+    for i in range(len(tiles)):
+        for j in range(i + 1, len(tiles)):
+            if tiles[i] > tiles[j]:
+                count += 1
+    return count % 2 == 0
 
 
-def dist(state):
+def dist(board):
     total = 0
-    for i, v in enumerate(state):
-        if v != 0:
-            r, c = divmod(i, 3)
-            gr, gc = GOAL_POS[v]
-            total += abs(r - gr) + abs(c - gc)
+    for i, num in enumerate(board):
+        if num != 0:
+            row, col = divmod(i, 3)
+            target_row, target_col = goal_pos[num]
+            total += abs(row - target_row) + abs(col - target_col)
     return total
 
 
-def neighbors(state):
-    z = state.index(0)
-    zr, zc = divmod(z, 3)
-    res = []
-    for name, dr, dc in MOVES:
-        nr, nc = zr + dr, zc + dc
-        if 0 <= nr < 3 and 0 <= nc < 3:
-            nxt = list(state)
-            swap = nr * 3 + nc
-            nxt[z], nxt[swap] = nxt[swap], nxt[z]
-            res.append((name, tuple(nxt)))
-    return res
+def neighbors(board):
+    blank = board.index(0)
+    row, col = divmod(blank, 3)
+    result = []
+    for name, dr, dc in moves:
+        new_row, new_col = row + dr, col + dc
+        if 0 <= new_row < 3 and 0 <= new_col < 3:
+            new_board = list(board)
+            swap = new_row * 3 + new_col
+            new_board[blank], new_board[swap] = new_board[swap], new_board[blank]
+            result.append((name, tuple(new_board)))
+    return result
 
 
 def solve(start):
     if not solvable(start):
         return None
-    heap = [(dist(start), 0, start)]
+    pq = [(dist(start), 0, start)]
     parent = {start: (None, "Start")}
     cost = {start: 0}
 
-    while heap:
-        _, g, cur = heapq.heappop(heap)
-        if g > cost[cur]:
+    while pq:
+        _, steps, board = heapq.heappop(pq)
+        if steps > cost[board]:
             continue
-        if cur == GOAL:
+        if board == goal:
             path = []
-            while cur is not None:
-                prev, move = parent[cur]
-                path.append((move, cur))
-                cur = prev
+            while board is not None:
+                prev, move = parent[board]
+                path.append((move, board))
+                board = prev
             return path[::-1]
-        for move, nxt in neighbors(cur):
-            ng = g + 1
-            if ng < cost.get(nxt, float("inf")):
-                cost[nxt] = ng
-                parent[nxt] = (cur, move)
-                heapq.heappush(heap, (ng + dist(nxt), ng, nxt))
+        for move, next_board in neighbors(board):
+            new_steps = steps + 1
+            if new_steps < cost.get(next_board, float("inf")):
+                cost[next_board] = new_steps
+                parent[next_board] = (board, move)
+                heapq.heappush(pq, (new_steps + dist(next_board), new_steps, next_board))
     return None
 
 
-def show(state):
+def show(board):
     for r in range(3):
-        print(" ".join("_" if v == 0 else str(v) for v in state[r * 3 : r * 3 + 3]))
+        print(" ".join("_" if x == 0 else str(x) for x in board[r * 3 : r * 3 + 3]))
 
 
 def main():
@@ -79,9 +79,9 @@ def main():
         print("Unsolvable.")
         return
     print(f"Solved in {len(path) - 1} moves:\n")
-    for step, (move, state) in enumerate(path):
+    for step, (move, board) in enumerate(path):
         print("Start" if step == 0 else f"Step {step}: {move}")
-        show(state)
+        show(board)
         print()
 
 
