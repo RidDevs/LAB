@@ -8,10 +8,12 @@ int main(){
     if(p<0)
         {printf("pipe creation failed");}
     if(p==0)
-        {wait(NULL);
+        {
         printf("\n child process \n");}
     else
-        {printf("\n parent process \n");}
+        {
+        wait(NULL);
+        printf("\n parent process \n");}
 
     return 0;
 }
