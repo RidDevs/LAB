@@ -7,10 +7,10 @@ pthread_mutex_t lock;
 
 void *th1(void *arg)
 {   (void)arg;
-    pthread_mutex_lock(&lock);
+    
     printf("thread1");
     p=p*9;
-     pthread_mutex_unlock(&lock);
+
 }
 
 void *th2(void *arg)

@@ -1,7 +1,7 @@
 /*
 QUESTION:
-Using two pipes and fork(), send an array from child to parent.
-Sort the array using bubble sort, find the maximum and send it
+Using two pipes, send an array from child to parent.
+ find the maximum and send it
 back to the child.
 */
 #include <stdio.h>

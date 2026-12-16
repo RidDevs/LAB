@@ -15,8 +15,6 @@ void bs(int a[], int len)
 }
 
 
-
-
 int main()
 {   
     int f, p1, p2, fd1[2],fd2[2];

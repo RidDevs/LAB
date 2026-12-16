@@ -12,29 +12,24 @@ Find the largest element in the parent and send it back to child.
 
 int main()
 {
-    int i, f, nums[6], l;
+    int i, f, nums[6]={1,2,3,4,5,6}, l;
     
-    char *fifo1 = "fifo1", *fifo2 = "fifo2";
+    char *fifo1 = "/tmp/fifo1", *fifo2 = "/tmp/fifo2";
 
     mkfifo(fifo1, 0666);
     mkfifo(fifo2, 0666);
 
-    for (i = 0; i < 6; i++)
-        nums[i] = rand() % 100;
-
-    printf("The array is \n");
-    for (i = 0; i < 6; i++)
-        printf("%d ", nums[i]);
-    printf("\n");
+   
 
     f = fork();
 
     if (f == 0) {
         int fd1w = open(fifo1, O_WRONLY);
-        int fd2r = open(fifo2, O_RDONLY);
 
         write(fd1w, nums, 24);
         printf("Sending the array to parent\n");
+
+        int fd2r = open(fifo2, O_RDONLY);
         read(fd2r, &l, 4);
         printf("The largest element is %d\n", l);
 
@@ -42,7 +37,7 @@ int main()
         close(fd2r);
     } else {
         int fd1r = open(fifo1, O_RDONLY);
-        int fd2w = open(fifo2, O_WRONLY);
+        
         int arr[6];
 
         printf("This is the parent\n");
@@ -53,6 +48,7 @@ int main()
             if (arr[i] > l)
                 l = arr[i];
 
+        int fd2w = open(fifo2, O_WRONLY);
         printf("The largest element found in parent %d\n", l);
         write(fd2w, &l, 4);
 
